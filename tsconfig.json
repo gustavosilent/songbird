@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"], // This is a common alias for the entire src directory
+      "@/lib/*": ["./src/lib/*"], // **THIS IS THE CRUCIAL LINE FOR @/lib**
+      "@/components/*": ["./src/components/*"], // Example for components alias
+      "@/app/*": ["./src/app/*"], // Example for app alias
+      "@/types": ["./types/index.ts"] // Example for a types file if you have one
+    },
+    "baseUrl": "." // This is often needed for paths to work correctly
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "tailwind.config.js", "babel.config.js"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,264 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // or "postgresql", "mysql", etc.
+  url      = env("DATABASE_URL")
+}
+
+// --- Application Models ---
+
+model User {
+  id              String @id @default(cuid()) // Unique user ID
+  name            String
+  email           String @unique // User email, must be unique
+  password        String // Store hashed passwords (DO NOT store plain text)
+
+  // Link User to Role using a foreign key
+  roleId          String // Foreign key to the Role model
+  role            Role   @relation(fields: [roleId], references: [id]) // Relation to the Role model
+
+  // Relationships
+  memberOnBands   UserOnBands[] // Bands this user is a member of
+  savedSettings   SavedSettings[] // Settings saved by this user
+  comments        Comment[] // Comments made by this user
+  votes           Vote[] // Votes cast by this user
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Model to define user roles (e.g., MUSICIAN, ADMIN)
+// For SQLite, we list roles as records in this table.
+model Role {
+  id    String @id @default(cuid())
+  name  String @unique // e.g., "MUSICIAN", "ADMIN"
+
+  // Relationships
+  users User[] // Users who have this role
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model Band {
+  id          String  @id @default(cuid())
+  name        String  @unique // Band name must be unique
+  description String? // Optional description
+
+  // Relationships
+  members     UserOnBands[] // Users who are members of this band
+  albums      Album[] // Albums created by this band
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Many-to-Many relationship between User and Band
+model UserOnBands {
+  userId     String
+  bandId     String
+  assignedAt DateTime @default(now())
+  // assignedBy String? // User ID of who added them, maybe? Or a role within the band?
+
+  user       User @relation(fields: [userId], references: [id])
+  band       Band @relation(fields: [bandId], references: [id])
+
+  @@id([userId, bandId]) // Composite primary key
+}
+
+
+model Album {
+  id      String @id @default(cuid())
+  name    String
+  bandId  String
+
+  // Relationships
+  band    Band   @relation(fields: [bandId], references: [id])
+  songs   Song[] // Songs in this album
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([bandId, name]) // An album name must be unique within a band
+}
+
+model Song {
+  id             String  @id @default(cuid())
+  name           String
+
+  // --- Add these fields to your Song model ---
+  lyrics         String?   // Use String? if lyrics can be optional
+  bpm            Int?      // Use Int? if BPM can be optional
+  key            String?   // Use String? if key can be optional
+  authors        String?   // Use String? if authors can be optional
+  // --- End added fields ---
+
+
+  albumId        String
+  album          Album   @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  versions       SongVersion[] // Relation to SongVersion model
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([albumId, name]) // An album name must be unique within an album
+}
+
+
+model SongVersion {
+  id             String  @id @default(cuid())
+  name           String
+  songId         String
+  song           Song    @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  tracks         Track[] // Existing relation to Track model
+
+  // --- Add these inverse relation fields ---
+  savedSettings  SavedSettings[] // Relation pointing back to SavedSettings from SongVersion
+  comments       Comment[]       // Relation pointing back to Comment from SongVersion
+  votes          Vote[]          // Relation pointing back to Vote from SongVersion
+  // --- End added fields ---
+
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Track {
+  id             String  @id @default(cuid())
+  name           String
+  fileUrl        String
+  icon           String?
+
+  // --- Keep these fields if you added them previously ---
+  mimeType       String?
+  size           Int? // Or BigInt? Use Int? or BigInt? depending on max file size expected. SQLite supports INTEGER.
+  originalFilename String? // Optional: Store the original filename
+  // --- End kept fields ---
+
+
+  songVersionId  String
+  songVersion    SongVersion @relation(fields: [songVersionId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([songVersionId, name]) // A track name must be unique within a song version
+}
+
+model SavedSettings {
+  id String @id @default(cuid())
+
+  userId String // Link to the User who saved the settings
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  songVersionId String // Link to the SongVersion these settings are for
+  songVersion SongVersion @relation(fields: [songVersionId], references: [id], onDelete: Cascade)
+
+  masterVolume Float @default(1.0)
+
+  // --- Add this field to define the inverse relation ---
+  // This links SavedSettings back to the list of its TrackSettings
+  trackSettings TrackSettings[]
+  // --- End of added field ---
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, songVersionId]) // Ensure a user can only have one saved setting per song version
+}
+model Comment {
+  id            String @id @default(cuid())
+  songVersionId String
+  userId        String
+  content       String // The comment text
+
+  // Relationships
+  // --- ADDED onDelete: Cascade ---
+  songVersion   SongVersion @relation(fields: [songVersionId], references: [id], onDelete: Cascade)
+  // --- End ADDED ---
+  user          User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Vote {
+  id            String @id @default(cuid())
+  songVersionId String
+  userId        String
+  type          VoteType // e.g., UPVOTE, DOWNVOTE, or maybe a numerical rating
+
+  // Relationships
+  // --- ADDED onDelete: Cascade ---
+  songVersion   SongVersion @relation(fields: [songVersionId], references: [id], onDelete: Cascade)
+  // --- End ADDED ---
+  user          User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([songVersionId, userId]) // A user can only vote once per song version
+}
+
+enum VoteType {
+  UPVOTE
+  DOWNVOTE
+}
+
+// --- Future: File Storage Model (Conceptual) ---
+// model AudioFile {
+//    id String @id @default(cuid())
+//    filename String
+//    filepath String // Internal path or cloud storage key
+//    mimeType String // e.g., "audio/wav", "audio/mpeg"
+//    size Float // in bytes
+//    uploadedBy String // User ID
+//    // Link to Track if needed
+//    trackId String? @unique // Track that uses this file
+//    track Track? @relation(fields: [trackId], references: [id])
+
+//    createdAt DateTime @default(now())
+//    updatedAt DateTime @updatedAt
+// }
+
+
+model TrackSettings {
+  id String @id @default(cuid())
+
+  // Link back to the main SavedSettings entry
+  savedSettingsId String
+  savedSettings SavedSettings @relation(fields: [savedSettingsId], references: [id], onDelete: Cascade)
+
+  // Link to the specific track this setting applies to (though track data is fetched separately)
+  // This trackId here is primarily for reference within the settings structure.
+  trackId String
+
+  // Existing fields for Volume and Pan
+  volume Float @default(1.0) // 0.0 to 1.0
+  pan    Float @default(0.0) // -1.0 (left) to 1.0 (right)
+
+  // Existing fields for Mute and Solo
+  isMuted Boolean @default(false)
+  isSoloed Boolean @default(false)
+
+  // --- Add fields for EQ settings ---
+  // Example: Simple Low-pass filter
+  eqLowpassFrequency Float @default(20000.0) // Cutoff frequency in Hz (e.g., 20kHz is effectively off)
+  // You could add more filter types, gain, Q, etc. for a more complex EQ later.
+  // eqMidGain Float @default(0.0)
+  // eqHighGain Float @default(0.0)
+  // eqFilterType String @default("lowpass") // e.g., "lowpass", "highpass", "peaking"
+  // --- End EQ fields ---
+
+
+  @@unique([savedSettingsId, trackId]) // Ensure only one setting per track per saved setting
+}
