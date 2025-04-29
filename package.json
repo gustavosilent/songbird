@@ -11,7 +11,8 @@
     "lint:fix": "next lint --fix",
     "format": "prettier --write .",
     "postinstall": "prisma generate",
-    "prisma:seed": "node -r ts-node/register prisma/seed.ts",
+    "prisma:start": "npx prisma migrate dev",
+    "prisma:seed": "npx prisma db seed",
     "knip": "knip"
   },
   "prisma": {
