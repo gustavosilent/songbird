@@ -6,12 +6,6 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link'; // Import Link for navigation
 import { Logo } from './components/Logo'; // Assuming you have a Logo component
 
-import setupLocatorUI from "@locator/runtime";
-
-if (process.env.NODE_ENV === "development") {
-  setupLocatorUI();
-}
-
 export default function HomePage() {
   // Use the useSession hook to get the user's session status
   const { status } = useSession();
