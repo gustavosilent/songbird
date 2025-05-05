@@ -131,7 +131,7 @@ export const MasterWaveformDisplay: React.FC<MasterWaveformDisplayProps> = ({
     // --- Draw Playback Indicator ---
     if (duration > 0) {
       const playbackPositionX = (currentTime / duration) * width;
-      context.strokeStyle = '#ef4444'; // Red color for playback indicator
+      context.strokeStyle = '#ec4899'; // Red color for playback indicator
       context.lineWidth = 2;
       context.beginPath();
       context.moveTo(playbackPositionX, 0);
