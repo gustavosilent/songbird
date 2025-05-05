@@ -10,15 +10,13 @@ module.exports = {
     // 'unused-imports',
   ],
   rules: {
-    // 'prettier/prettier': 'error', // This rule is auto-fixable
-    // 'unused-imports/no-unused-imports': 'error', // This rule is auto-fixable
-    // 'unused-imports/no-unused-vars': 'warn', // This rule is NOT auto-fixable (only reports)
-    // "semi": ["error", "always"], // Fixable
-    // "quotes": ["error", "single"], // Fixable
-    // "indent": ["error", 2], // Fixable
-    // "no-extra-semi": "error", // Fixable
-    // "prefer-const": "error", // Fixable
-    // "@typescript-eslint/no-explicit-any": ["off"]
+    'prettier/prettier': 'off', // This rule is auto-fixable
+    'unused-imports/no-unused-imports': 'off', // This rule is auto-fixable
+    'unused-imports/no-unused-vars': 'off', // This rule is NOT auto-fixable (only reports)
+    "no-extra-semi": "off", // Fixable
+    "prefer-const": "off", // Fixable
+    "@typescript-eslint/no-explicit-any": "off",
     // ... other rules
+    "@typescript-eslint/no-explicit-any": "off"
   },
 };

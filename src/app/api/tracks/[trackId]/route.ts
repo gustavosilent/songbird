@@ -4,7 +4,7 @@
 import { PrismaClient } from '@prisma/client';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth'; // Adjust path as necessary
+import { authOptions } from '../../auth/[...nextauth]/route'; // Adjust path relative to api/admin/albums
 
 const prisma = new PrismaClient();
 
