@@ -1,10 +1,15 @@
-'use client';
+// app/auth/signin/SignInPage.tsx
+// This file is a Client Component, indicated by 'use client'.
+// It contains the interactive form and client-side logic.
+
+'use client'; // This directive is required for using client-side hooks like useState and useRouter/useSearchParams
 
 import { useState } from 'react';
 import { signIn } from 'next-auth/react'; // Import signIn function
 import { useRouter, useSearchParams } from 'next/navigation'; // Import useRouter and useSearchParams
-import { Button } from '../../../components/ui/Button'; // Assuming you have a Button component
+import { Button } from '../../components/ui/Button'; // Make sure this path is correct relative to this file
 import Link from 'next/link'; // Import Link
+import React from 'react'; // Import React because you are using React.FormEvent
 
 export default function SignInPage() {
   const [email, setEmail] = useState('');
@@ -12,7 +17,7 @@ export default function SignInPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false); // Add loading state
   const router = useRouter();
-  const searchParams = useSearchParams(); // Hook to read query parameters
+  const searchParams = useSearchParams(); // This hook requires the component to be wrapped in Suspense by its parent Server Component
   const signupSuccess = searchParams.get('signupSuccess'); // Check for signupSuccess param
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,22 +30,22 @@ export default function SignInPage() {
       redirect: false, // Prevent default redirect, we handle it manually
       email,
       password,
-      // You can add callbackUrl here if you want to redirect to the page the user tried to access before login
-      // callbackUrl: searchParams.get('callbackUrl') || '/' // Redirect to original page or home
+      // Use searchParams to get the callbackUrl
+      callbackUrl: searchParams.get('callbackUrl') || '/dashboard', // Redirect to original page or dashboard
     });
 
     setLoading(false); // End loading
 
     if (result?.error) {
-      // Handle login errors (e.g., invalid credentials). NextAuth provides generic errors by default.
-      setError('Invalid email or password.'); // Provide a generic error message
-      console.error('Login failed:', result.error); // Log the actual error from NextAuth
+      // Handle login errors (e.g., invalid credentials).
+      setError('Invalid email or password.'); // Generic error message for the user
+      console.error('Login failed:', result.error); // Log the actual error for debugging
     } else if (result?.ok) {
       // Successful login
       console.log('Login successful.');
-      // Redirect the user. Prioritize callbackUrl if it exists.
-      const callbackUrl = searchParams.get('callbackUrl');
-      router.push(callbackUrl || '/'); // Redirect to callbackUrl or dashboard
+      // Redirect the user after successful login
+      // The 'url' property from the result is useful if a callbackUrl was used
+      router.push(result.url || '/dashboard'); // Redirect to the determined callbackUrl or dashboard
     }
   };
 
@@ -64,7 +69,8 @@ export default function SignInPage() {
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
               <label htmlFor="email-address" className="sr-only">
-                Email address
+                {' '}
+                Email address{' '}
               </label>
               <input
                 id="email-address"
@@ -80,7 +86,8 @@ export default function SignInPage() {
             </div>
             <div>
               <label htmlFor="password" className="sr-only">
-                Password
+                {' '}
+                Password{' '}
               </label>
               <input
                 id="password"
@@ -101,7 +108,7 @@ export default function SignInPage() {
           <div>
             <Button
               type="submit"
-              disabled={loading} // Disable button while loading
+              disabled={loading}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               {loading ? 'Signing In...' : 'Sign In'}
@@ -110,7 +117,7 @@ export default function SignInPage() {
         </form>
         <div className="text-center text-sm">
           <Link href="/auth/signup" className="font-medium text-blue-500 hover:text-blue-400">
-            Don't have an account? Sign Up
+            Don&apos;t have an account? Sign Up
           </Link>
         </div>
       </div>
