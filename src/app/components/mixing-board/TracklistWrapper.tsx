@@ -1,13 +1,13 @@
 // src/components/mixing-board/TracklistWrapper.tsx
 'use client';
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { TrackControl } from './TrackControl'; // Import the TrackControl component
 
 // Import necessary types
 import { Track } from '@/types'; // Original track data type
 // Import the TrackAudioData interface defined in MixingBoardPage
-import { TrackAudioData } from '../../app/bands/[bandId]/albums/[albumId]/songs/[songId]/mix/page'; // Adjust path if necessary
+import { TrackAudioData } from '../../../app/bands/[bandId]/albums/[albumId]/songs/[songId]/mix/page'; // Adjust path if necessary
 
 
 // Define the props for the TracklistWrapper component
@@ -69,6 +69,13 @@ export const TracklistWrapper: React.FC<TracklistWrapperProps> = ({
 
     }, []); // Dependencies: No external dependencies needed for the logic itself
 
+
+        // --- Effect to apply gain when track data or solo state changes ---
+        useEffect(() => {
+            console.log("[TracklistWrapper] Applying effective gain due to state/prop change.");
+            applyEffectiveGainToTracks(trackAudioData, soloedTrackIds);
+        }, [trackAudioData, soloedTrackIds, applyEffectiveGainToTracks]); // Dependencies: trackAudioData, soloedTrackIds, applyEffectiveGainToTracks
+        // --- End Effect ---
 
     // --- Mixing Control Handlers (MOVED HERE) ---
 
